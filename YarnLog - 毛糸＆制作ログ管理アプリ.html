@@ -1,0 +1,1107 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>YarnLog - 毛糸と編んだものアルバム</title>
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Google Fonts: Zen Maru Gothic & Inter -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Zen+Maru+Gothic:wght@400;500;700&display=swap" rel="stylesheet">
+    <!-- Lucide Icons -->
+    <script src="https://unpkg.com/lucide@latest"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Zen Maru Gothic"', 'Inter', 'sans-serif'],
+                    },
+                    colors: {
+                        cream: '#FAF7F2',
+                        paper: '#FFFFFF',
+                        latte: '#EFE9DE',
+                        cocoa: '#4A3F35',
+                        terracotta: '#C86D51',
+                        'terracotta-dark': '#B0593E',
+                        'terracotta-light': '#F6E8E3',
+                        sage: '#7A9A7E',
+                        'sage-light': '#E9F0EA',
+                        sand: '#D8CFC2',
+                    },
+                    boxShadow: {
+                        soft: '0 4px 20px -2px rgba(74, 63, 53, 0.08)',
+                        card: '0 2px 12px rgba(74, 63, 53, 0.05)',
+                    }
+                }
+            }
+        }
+    </script>
+    <style>
+        body {
+            background-color: #FAF7F2;
+            color: #4A3F35;
+            -webkit-tap-highlight-color: transparent;
+        }
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #FAF7F2;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8CFC2;
+            border-radius: 9999px;
+        }
+        /* スマホホーム画面追加時のセーフエリア対応 */
+        .safe-bottom {
+            padding-bottom: env(safe-area-inset-bottom, 1rem);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex flex-col font-sans antialiased">
+
+    <!-- ヘッダー -->
+    <header class="sticky top-0 z-30 bg-cream/90 backdrop-blur-md border-b border-sand/60">
+        <div class="max-w-6xl mx-auto px-4 sm:px-6 h-16 flex items-center justify-between gap-4">
+            <div class="flex items-center gap-2.5">
+                <div class="w-9 h-9 rounded-2xl bg-terracotta text-white flex items-center justify-center shadow-sm">
+                    <i data-lucide="spool" class="w-5 h-5"></i>
+                </div>
+                <div>
+                    <h1 class="text-lg font-bold tracking-tight leading-none text-cocoa">YarnLog</h1>
+                    <p class="text-[11px] text-cocoa/60 mt-0.5">毛糸と編んだものアルバム</p>
+                </div>
+            </div>
+
+            <!-- PC用 新規登録ボタン -->
+            <button onclick="openYarnModal()" class="hidden sm:inline-flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-sm transition-all active:scale-95">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                毛糸を登録する
+            </button>
+        </div>
+    </header>
+
+    <!-- メインコンテンツ -->
+    <main class="flex-1 max-w-6xl w-full mx-auto px-4 sm:px-6 py-5 pb-28 sm:pb-12">
+
+        <!-- サマリー＆検索バー -->
+        <section class="mb-6 space-y-4">
+            <!-- 統計バッジ (4項目) -->
+            <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 sm:gap-3.5">
+                <div class="bg-paper rounded-2xl p-3 sm:p-4 shadow-card border border-sand/40">
+                    <div class="text-[11px] text-cocoa/60 font-medium flex items-center gap-1">
+                        <i data-lucide="layers" class="w-3.5 h-3.5 text-terracotta"></i> 登録種類数
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-types" class="text-xl sm:text-2xl font-bold text-cocoa">0</span>
+                        <span class="text-xs text-cocoa/60">種</span>
+                    </div>
+                </div>
+                <div class="bg-paper rounded-2xl p-3 sm:p-4 shadow-card border border-sand/40">
+                    <div class="text-[11px] text-cocoa/60 font-medium flex items-center gap-1">
+                        <i data-lucide="circle-dot" class="w-3.5 h-3.5 text-sage"></i> 総玉数
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-balls" class="text-xl sm:text-2xl font-bold text-cocoa">0</span>
+                        <span class="text-xs text-cocoa/60">玉</span>
+                    </div>
+                </div>
+                <div class="bg-paper rounded-2xl p-3 sm:p-4 shadow-card border border-sand/40">
+                    <div class="text-[11px] text-cocoa/60 font-medium flex items-center gap-1">
+                        <i data-lucide="ruler" class="w-3.5 h-3.5 text-terracotta"></i> 総延長
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-meters" class="text-xl sm:text-2xl font-bold text-cocoa">0</span>
+                        <span class="text-xs text-cocoa/60">m</span>
+                    </div>
+                </div>
+                <div class="bg-paper rounded-2xl p-3 sm:p-4 shadow-card border border-sand/40">
+                    <div class="text-[11px] text-cocoa/60 font-medium flex items-center gap-1">
+                        <i data-lucide="sparkles" class="w-3.5 h-3.5 text-sage"></i> 総作品ログ
+                    </div>
+                    <div class="mt-1 flex items-baseline gap-1">
+                        <span id="stat-logs" class="text-xl sm:text-2xl font-bold text-cocoa">0</span>
+                        <span class="text-xs text-cocoa/60">件</span>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 検索＆フィルター -->
+            <div class="flex flex-col sm:flex-row gap-3 items-stretch sm:items-center justify-between">
+                <div class="relative flex-1 max-w-md">
+                    <i data-lucide="search" class="w-4 h-4 text-cocoa/40 absolute left-3.5 top-1/2 -translate-y-1/2"></i>
+                    <input type="text" id="search-input" oninput="renderList()" placeholder="毛糸名、素材、編んだ作品名で検索..."
+                        class="w-full pl-10 pr-9 py-2.5 bg-paper border border-sand/70 rounded-full text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta transition-all placeholder:text-cocoa/40">
+                    <button id="clear-search" onclick="clearSearch()" class="hidden absolute right-3 top-1/2 -translate-y-1/2 text-cocoa/40 hover:text-cocoa p-1">
+                        <i data-lucide="x" class="w-4 h-4"></i>
+                    </button>
+                </div>
+
+                <div class="flex items-center gap-2 overflow-x-auto pb-1 sm:pb-0">
+                    <button onclick="toggleFilter('stock')" id="filter-stock-btn" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-paper border border-sand/70 text-cocoa/80 hover:bg-latte transition-colors">
+                        <i data-lucide="check-circle-2" class="w-3.5 h-3.5"></i>
+                        在庫ありのみ
+                    </button>
+                    <button onclick="toggleFilter('hasLogs')" id="filter-logs-btn" class="whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-paper border border-sand/70 text-cocoa/80 hover:bg-latte transition-colors">
+                        <i data-lucide="book-open" class="w-3.5 h-3.5"></i>
+                        作品ログあり
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- 毛糸カード一覧 -->
+        <section id="yarn-grid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+            <!-- JSで描画 -->
+        </section>
+
+        <!-- 空の状態メッセージ -->
+        <div id="empty-state" class="hidden text-center py-16 px-4">
+            <div class="w-16 h-16 bg-latte rounded-full flex items-center justify-center mx-auto mb-4 text-cocoa/40">
+                <i data-lucide="search-x" class="w-8 h-8"></i>
+            </div>
+            <p class="text-cocoa font-bold mb-1">該当する毛糸が見つかりません</p>
+            <p class="text-sm text-cocoa/60 mb-5">検索条件を変えるか、新しい毛糸を登録してみてください。</p>
+            <button onclick="openYarnModal()" class="inline-flex items-center gap-2 bg-terracotta text-white text-sm font-bold px-5 py-2.5 rounded-full shadow-sm hover:bg-terracotta-dark transition-all">
+                <i data-lucide="plus" class="w-4 h-4"></i>
+                毛糸を登録する
+            </button>
+        </div>
+    </main>
+
+    <!-- フッター（バックアップ機能） -->
+    <footer class="border-t border-sand/60 bg-paper/60 py-6 px-4 sm:px-6 mb-16 sm:mb-0">
+        <div class="max-w-6xl mx-auto flex flex-col sm:flex-row items-center justify-between gap-4 text-xs text-cocoa/60">
+            <p>※データと写真はこの端末のブラウザ内に自動保存されます。</p>
+            <div class="flex items-center gap-2">
+                <button onclick="exportBackup()" class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-latte hover:bg-sand/50 text-cocoa font-medium transition-colors">
+                    <i data-lucide="download" class="w-3.5 h-3.5"></i>
+                    JSON書き出し
+                </button>
+                <label class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-latte hover:bg-sand/50 text-cocoa font-medium transition-colors cursor-pointer">
+                    <i data-lucide="upload" class="w-3.5 h-3.5"></i>
+                    JSON読み込み
+                    <input type="file" accept=".json" onchange="importBackup(event)" class="hidden">
+                </label>
+            </div>
+        </div>
+    </footer>
+
+    <!-- スマホ用 フローティング登録ボタン -->
+    <button onclick="openYarnModal()" aria-label="毛糸を登録する"
+        class="sm:hidden fixed bottom-6 right-5 z-30 flex items-center gap-2 bg-terracotta hover:bg-terracotta-dark text-white font-bold pl-4 pr-5 py-3.5 rounded-full shadow-lg active:scale-95 transition-transform">
+        <i data-lucide="plus" class="w-5 h-5"></i>
+        <span>毛糸を登録</span>
+    </button>
+
+    <!-- ========================================== -->
+    <!-- 詳細モーダル（基本情報 + 編んだものタイムライン） -->
+    <!-- ========================================== -->
+    <div id="detail-overlay" class="fixed inset-0 z-40 hidden bg-cocoa/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 transition-opacity duration-200">
+        <div id="detail-panel" class="bg-cream w-full sm:max-w-2xl rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col transform translate-y-full sm:translate-y-4 transition-transform duration-200 overflow-hidden">
+            
+            <!-- 詳細ヘッダー -->
+            <div class="flex items-center justify-between px-5 py-3.5 border-b border-sand/60 bg-paper shrink-0">
+                <h2 class="text-sm font-bold text-cocoa/70 flex items-center gap-1.5">
+                    <i data-lucide="book-heart" class="w-4 h-4 text-terracotta"></i>
+                    毛糸の詳細と制作ログ
+                </h2>
+                <div class="flex items-center gap-1">
+                    <button onclick="editFromDetail()" class="inline-flex items-center gap-1 px-3 py-1.5 rounded-full text-xs font-bold bg-latte hover:bg-sand/60 text-cocoa transition-colors">
+                        <i data-lucide="pencil" class="w-3.5 h-3.5"></i>
+                        毛糸を編集
+                    </button>
+                    <button onclick="closeDetail()" class="p-2 rounded-full text-cocoa/50 hover:bg-latte hover:text-cocoa transition-colors">
+                        <i data-lucide="x" class="w-5 h-5"></i>
+                    </button>
+                </div>
+            </div>
+
+            <!-- 詳細スクロール領域 -->
+            <div class="overflow-y-auto flex-1 px-5 py-5 space-y-6 safe-bottom">
+                <!-- 毛糸の基本情報カード -->
+                <div id="detail-yarn-info" class="bg-paper rounded-2xl p-4 shadow-card border border-sand/50 flex flex-col sm:flex-row gap-4">
+                    <!-- JSで描画 -->
+                </div>
+
+                <!-- 編んだものタイムライン見出し & 追加ボタン -->
+                <div>
+                    <div class="flex items-center justify-between mb-3">
+                        <h3 class="text-base font-bold text-cocoa flex items-center gap-2">
+                            この毛糸で編んだもの
+                            <span id="detail-log-count-badge" class="text-xs font-bold px-2.5 py-0.5 rounded-full bg-sage-light text-sage">0件</span>
+                        </h3>
+                        <button onclick="toggleLogForm()" id="toggle-log-form-btn" class="inline-flex items-center gap-1.5 bg-terracotta hover:bg-terracotta-dark text-white text-xs font-bold px-4 py-2 rounded-full shadow-sm transition-all active:scale-95">
+                            <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                            編んだものを追加
+                        </button>
+                    </div>
+
+                    <!-- 制作ログ追加フォーム（折りたたみ） -->
+                    <form id="add-log-form" onsubmit="handleSaveLog(event)" class="hidden bg-paper rounded-2xl p-4 mb-5 border-2 border-terracotta/30 shadow-soft space-y-4">
+                        <div class="flex items-center justify-between border-b border-sand/50 pb-2">
+                            <span class="text-xs font-bold text-terracotta flex items-center gap-1.5">
+                                <i data-lucide="camera" class="w-4 h-4"></i>
+                                新しい制作ログを記録
+                            </span>
+                            <button type="button" onclick="toggleLogForm(false)" class="text-xs text-cocoa/50 hover:text-cocoa">閉じる</button>
+                        </div>
+
+                        <!-- ログ写真アップロード -->
+                        <div class="space-y-2">
+                            <div id="log-photo-preview-box" class="hidden relative w-full aspect-[4/3] bg-latte rounded-xl overflow-hidden">
+                                <img id="log-photo-preview" src="" alt="ログ写真" class="w-full h-full object-cover">
+                                <button type="button" onclick="clearLogPhoto()" class="absolute top-2 right-2 bg-cocoa/70 text-white p-1.5 rounded-full">
+                                    <i data-lucide="trash-2" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+                            <div class="grid grid-cols-2 gap-2">
+                                <label class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-terracotta/10 hover:bg-terracotta/20 text-terracotta font-bold text-xs rounded-xl cursor-pointer transition-colors border border-terracotta/20">
+                                    <i data-lucide="camera" class="w-4 h-4"></i>
+                                    カメラで撮影
+                                    <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'log')" class="hidden">
+                                </label>
+                                <label class="flex items-center justify-center gap-1.5 py-2.5 px-3 bg-cream hover:bg-latte text-cocoa font-bold text-xs rounded-xl cursor-pointer transition-colors border border-sand">
+                                    <i data-lucide="image" class="w-4 h-4"></i>
+                                    写真を選ぶ
+                                    <input type="file" accept="image/*" onchange="handleImageUpload(event, 'log')" class="hidden">
+                                </label>
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-cocoa/80 mb-1">何を編んだ？ <span class="text-terracotta">*</span></label>
+                            <input type="text" id="log-title" required placeholder="例：コースター2枚、マフラー40cmまで"
+                                class="w-full px-3.5 py-2 bg-cream/60 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                        </div>
+
+                        <div class="grid grid-cols-2 gap-3">
+                            <div>
+                                <label class="block text-xs font-bold text-cocoa/80 mb-1">使用量</label>
+                                <input type="text" id="log-amount" placeholder="例：1玉、0.5玉"
+                                    class="w-full px-3.5 py-2 bg-cream/60 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                            </div>
+                            <div>
+                                <label class="block text-xs font-bold text-cocoa/80 mb-1">記録日</label>
+                                <input type="date" id="log-date"
+                                    class="w-full px-3.5 py-2 bg-cream/60 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                            </div>
+                        </div>
+
+                        <div>
+                            <label class="block text-xs font-bold text-cocoa/80 mb-1">メモ（針の号数や感想など）</label>
+                            <textarea id="log-note" rows="2" placeholder="例：6号かぎ針で編みました。ちょうど良い固さ！"
+                                class="w-full px-3.5 py-2 bg-cream/60 border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta resize-none"></textarea>
+                        </div>
+
+                        <button type="submit" class="w-full bg-terracotta hover:bg-terracotta-dark text-white font-bold py-2.5 rounded-xl text-sm shadow-sm transition-all active:scale-95">
+                            この記録を追加する
+                        </button>
+                    </form>
+
+                    <!-- タイムライン一覧 -->
+                    <div id="detail-logs-list" class="space-y-4">
+                        <!-- JSで描画 -->
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- ========================================== -->
+    <!-- 毛糸の新規登録・編集モーダル -->
+    <!-- ========================================== -->
+    <div id="yarn-modal-overlay" class="fixed inset-0 z-50 hidden bg-cocoa/40 backdrop-blur-xs flex items-end sm:items-center justify-center p-0 sm:p-4 opacity-0 transition-opacity duration-200">
+        <div id="yarn-modal-content" class="bg-cream w-full sm:max-w-lg rounded-t-3xl sm:rounded-3xl shadow-2xl max-h-[92vh] flex flex-col transform translate-y-full sm:translate-y-4 transition-transform duration-200">
+            
+            <div class="flex items-center justify-between px-5 py-4 border-b border-sand/60 bg-paper rounded-t-3xl">
+                <h2 id="yarn-modal-title" class="text-base font-bold text-cocoa flex items-center gap-2">
+                    <i data-lucide="sparkles" class="w-4 h-4 text-terracotta"></i>
+                    新しい毛糸を登録
+                </h2>
+                <button onclick="closeYarnModal()" class="p-2 -mr-2 rounded-full text-cocoa/50 hover:bg-latte hover:text-cocoa transition-colors">
+                    <i data-lucide="x" class="w-5 h-5"></i>
+                </button>
+            </div>
+
+            <form id="yarn-form" onsubmit="handleSaveYarn(event)" class="overflow-y-auto px-5 py-5 space-y-4 safe-bottom">
+                <input type="hidden" id="field-id">
+
+                <!-- 毛糸の写真 -->
+                <div class="space-y-2">
+                    <label class="block text-xs font-bold text-cocoa/80">毛糸の写真（ラベルや玉の写真）</label>
+                    <div class="relative w-full aspect-[4/3] bg-latte/70 border-2 border-dashed border-sand rounded-2xl overflow-hidden flex flex-col items-center justify-center text-cocoa/50">
+                        <img id="yarn-photo-preview" src="" alt="プレビュー" class="hidden w-full h-full object-cover">
+                        <div id="yarn-photo-placeholder" class="text-center p-4">
+                            <i data-lucide="image-plus" class="w-8 h-8 mx-auto mb-2 text-cocoa/40"></i>
+                            <p class="text-xs font-medium">カメラで撮影するか、写真を選んでください</p>
+                        </div>
+                        <button type="button" id="remove-yarn-photo-btn" onclick="clearYarnPhoto()" class="hidden absolute top-2.5 right-2.5 bg-cocoa/70 hover:bg-cocoa text-white p-1.5 rounded-full">
+                            <i data-lucide="trash-2" class="w-4 h-4"></i>
+                        </button>
+                    </div>
+                    <div class="grid grid-cols-2 gap-2.5">
+                        <label class="flex items-center justify-center gap-2 py-2.5 px-3 bg-terracotta/10 hover:bg-terracotta/20 text-terracotta font-bold text-xs rounded-xl cursor-pointer transition-colors border border-terracotta/20">
+                            <i data-lucide="camera" class="w-4 h-4"></i>
+                            カメラで撮影
+                            <input type="file" accept="image/*" capture="environment" onchange="handleImageUpload(event, 'yarn')" class="hidden">
+                        </label>
+                        <label class="flex items-center justify-center gap-2 py-2.5 px-3 bg-paper hover:bg-latte text-cocoa font-bold text-xs rounded-xl cursor-pointer transition-colors border border-sand">
+                            <i data-lucide="image" class="w-4 h-4"></i>
+                            写真を選ぶ
+                            <input type="file" accept="image/*" onchange="handleImageUpload(event, 'yarn')" class="hidden">
+                        </label>
+                    </div>
+                </div>
+
+                <div>
+                    <label for="field-name" class="block text-xs font-bold text-cocoa/80 mb-1">
+                        毛糸の名前 <span class="text-terracotta">*</span>
+                    </label>
+                    <input type="text" id="field-name" required placeholder="例：メリノウール 並太（オートミール）"
+                        class="w-full px-4 py-2.5 bg-paper border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                </div>
+
+                <div>
+                    <label for="field-material" class="block text-xs font-bold text-cocoa/80 mb-1">
+                        種類・素材
+                    </label>
+                    <input type="text" id="field-material" placeholder="例：ウール100%・並太 / コットン・合太"
+                        class="w-full px-4 py-2.5 bg-paper border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                </div>
+
+                <div class="grid grid-cols-2 gap-3">
+                    <div>
+                        <label for="field-meter" class="block text-xs font-bold text-cocoa/80 mb-1">
+                            1玉の長さ (m) <span class="text-terracotta">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="field-meter" required min="1" step="1" placeholder="80"
+                                class="w-full pl-4 pr-9 py-2.5 bg-paper border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-cocoa/50 font-medium">m</span>
+                        </div>
+                    </div>
+                    <div>
+                        <label for="field-count" class="block text-xs font-bold text-cocoa/80 mb-1">
+                            在庫の個数 (玉) <span class="text-terracotta">*</span>
+                        </label>
+                        <div class="relative">
+                            <input type="number" id="field-count" required min="0" step="1" placeholder="3" value="1"
+                                class="w-full pl-4 pr-9 py-2.5 bg-paper border border-sand rounded-xl text-sm focus:outline-none focus:ring-2 focus:ring-terracotta/30 focus:border-terracotta">
+                            <span class="absolute right-3.5 top-1/2 -translate-y-1/2 text-xs text-cocoa/50 font-medium">玉</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- 新規登録時のみ：最初の「編んだもの」も任意で一緒に入力可能 -->
+                <div id="first-log-section" class="bg-sage-light/60 rounded-2xl p-3.5 border border-sage/20 space-y-2.5">
+                    <div class="text-xs font-bold text-sage flex items-center gap-1.5">
+                        <i data-lucide="bookmark-plus" class="w-3.5 h-3.5"></i>
+                        最初の「編んだもの」も一緒に記録（任意）
+                    </div>
+                    <input type="text" id="field-first-log-title" placeholder="例：マフラーを40cmまで編んだ"
+                        class="w-full px-3 py-2 bg-paper border border-sand/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sage/30">
+                    <input type="text" id="field-first-log-amount" placeholder="使用量の例：1玉、0.5玉"
+                        class="w-full px-3 py-2 bg-paper border border-sand/80 rounded-xl text-xs focus:outline-none focus:ring-2 focus:ring-sage/30">
+                </div>
+
+                <div class="pt-2 flex items-center gap-3">
+                    <button type="button" id="delete-yarn-btn" onclick="askDelete('yarn', document.getElementById('field-id').value)" class="hidden px-4 py-3 rounded-xl text-xs font-bold text-red-600 bg-red-50 hover:bg-red-100 transition-colors">
+                        削除
+                    </button>
+                    <button type="submit" class="flex-1 bg-terracotta hover:bg-terracotta-dark text-white font-bold py-3 px-6 rounded-xl shadow-sm transition-all active:scale-95">
+                        保存する
+                    </button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- 確認ダイアログ -->
+    <div id="confirm-overlay" class="fixed inset-0 z-[60] hidden bg-cocoa/50 backdrop-blur-xs flex items-center justify-center p-4">
+        <div class="bg-paper rounded-2xl p-5 max-w-xs w-full shadow-xl text-center space-y-4">
+            <div class="w-12 h-12 rounded-full bg-red-50 text-red-500 flex items-center justify-center mx-auto">
+                <i data-lucide="trash-2" class="w-6 h-6"></i>
+            </div>
+            <div>
+                <h3 id="confirm-title" class="font-bold text-cocoa">削除しますか？</h3>
+                <p id="confirm-desc" class="text-xs text-cocoa/60 mt-1">削除すると元に戻せません。</p>
+            </div>
+            <div class="flex gap-2.5">
+                <button onclick="closeConfirm()" class="flex-1 py-2.5 rounded-xl bg-latte text-cocoa text-xs font-bold hover:bg-sand/50 transition-colors">キャンセル</button>
+                <button onclick="executeDelete()" class="flex-1 py-2.5 rounded-xl bg-red-500 text-white text-xs font-bold hover:bg-red-600 transition-colors">削除する</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- トースト通知 -->
+    <div id="toast" class="fixed bottom-20 sm:bottom-6 left-1/2 -translate-x-1/2 z-[70] pointer-events-none opacity-0 transition-all duration-300 translate-y-2">
+        <div class="bg-cocoa text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap">
+            <i data-lucide="check" class="w-4 h-4 text-sage-light"></i>
+            <span id="toast-message">保存しました</span>
+        </div>
+    </div>
+
+    <script>
+        // --- 定数・状態管理 ---
+        const STORAGE_KEY = 'yarnlog_data_v2';
+        let yarns = [];
+        let activeYarnId = null;
+        let currentYarnPhoto = '';
+        let currentLogPhoto = '';
+        let filterState = { stock: false, hasLogs: false };
+        let pendingDelete = null; // { type: 'yarn'|'log', id: string }
+
+        // 初期サンプルデータ（1つはすでに制作ログが2件入った状態）
+        const SAMPLE_DATA = [
+            {
+                id: 'sample-1',
+                name: 'メリノウール 並太（オートミール）',
+                material: 'メリノウール100% / 並太',
+                meter: 80,
+                count: 4,
+                photo: 'https://placehold.co/600x450/EAE1D3/6B5B4B?text=Merino+Wool',
+                updatedAt: Date.now() - 3600000,
+                logs: [
+                    {
+                        id: 'log-101',
+                        title: 'ミニマフラー（幅18cm）',
+                        usedAmount: '1玉',
+                        date: '2026-12-20',
+                        note: '7号かぎ針で長編み。1玉で約42cmまで編めました！ふわふわでチクチクしない。',
+                        image: 'https://placehold.co/600x450/DFD3C3/5C4B3B?text=Muffler+42cm'
+                    },
+                    {
+                        id: 'log-102',
+                        title: 'おそろいのハンドウォーマー（片手）',
+                        usedAmount: '0.5玉',
+                        date: '2026-12-24',
+                        note: '余り糸で片手分がぴったり編めた！もう片方も同じくらい使いそう。',
+                        image: 'https://placehold.co/600x450/D5C7B6/5C4B3B?text=Hand+Warmer'
+                    }
+                ]
+            },
+            {
+                id: 'sample-2',
+                name: 'オーガニックコットン（セージ）',
+                material: 'コットン100% / 合太',
+                meter: 105,
+                count: 2,
+                photo: 'https://placehold.co/600x450/DDE6DE/4D6450?text=Cotton+Sage',
+                updatedAt: Date.now() - 86400000,
+                logs: [
+                    {
+                        id: 'log-201',
+                        title: 'お花モチーフのコースター（5枚）',
+                        usedAmount: '0.8玉',
+                        date: '2026-12-15',
+                        note: '5号かぎ針使用。1玉で5枚編んで少し余るくらいのコスパ◎',
+                        image: 'https://placehold.co/600x450/CFE0D1/3B523E?text=Coaster+x5'
+                    }
+                ]
+            },
+            {
+                id: 'sample-3',
+                name: 'モヘア引き揃え用（テラコッタ）',
+                material: 'キッドモヘア70%・ナイロン30%',
+                meter: 210,
+                count: 1,
+                photo: 'https://placehold.co/600x450/F0D9D0/9E523A?text=Mohair+Terracotta',
+                updatedAt: Date.now() - 172800000,
+                logs: []
+            }
+        ];
+
+        // --- 初期化 ---
+        window.addEventListener('DOMContentLoaded', () => {
+            loadData();
+            renderList();
+            lucide.createIcons();
+        });
+
+        function loadData() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    yarns = Array.isArray(parsed) ? parsed.map(y => ({ ...y, logs: Array.isArray(y.logs) ? y.logs : [] })) : [...SAMPLE_DATA];
+                } else {
+                    yarns = JSON.parse(JSON.stringify(SAMPLE_DATA));
+                    saveData();
+                }
+            } catch (e) {
+                yarns = JSON.parse(JSON.stringify(SAMPLE_DATA));
+            }
+        }
+
+        function saveData() {
+            try {
+                localStorage.setItem(STORAGE_KEY, JSON.stringify(yarns));
+                return true;
+            } catch (e) {
+                showToast('容量がいっぱいです。古い写真を整理してみてください', true);
+                return false;
+            }
+        }
+
+        // --- トップ画面一覧描画 ---
+        function renderList() {
+            const grid = document.getElementById('yarn-grid');
+            const emptyState = document.getElementById('empty-state');
+            const searchVal = document.getElementById('search-input').value.trim().toLowerCase();
+
+            document.getElementById('clear-search').classList.toggle('hidden', searchVal.length === 0);
+
+            // 全体統計更新
+            const totalTypes = yarns.length;
+            const totalBalls = yarns.reduce((s, y) => s + (Number(y.count) || 0), 0);
+            const totalMeters = yarns.reduce((s, y) => s + ((Number(y.meter) || 0) * (Number(y.count) || 0)), 0);
+            const totalLogs = yarns.reduce((s, y) => s + ((y.logs && y.logs.length) || 0), 0);
+
+            document.getElementById('stat-types').textContent = totalTypes;
+            document.getElementById('stat-balls').textContent = totalBalls;
+            document.getElementById('stat-meters').textContent = totalMeters.toLocaleString();
+            document.getElementById('stat-logs').textContent = totalLogs;
+
+            // フィルタリング
+            const filtered = yarns.filter(y => {
+                if (filterState.stock && Number(y.count) <= 0) return false;
+                if (filterState.hasLogs && (!y.logs || y.logs.length === 0)) return false;
+                if (!searchVal) return true;
+                const matchYarn = (y.name || '').toLowerCase().includes(searchVal) || (y.material || '').toLowerCase().includes(searchVal);
+                const matchLog = (y.logs || []).some(l => (l.title || '').toLowerCase().includes(searchVal) || (l.note || '').toLowerCase().includes(searchVal));
+                return matchYarn || matchLog;
+            });
+
+            if (filtered.length === 0) {
+                grid.innerHTML = '';
+                emptyState.classList.remove('hidden');
+                lucide.createIcons();
+                return;
+            }
+            emptyState.classList.add('hidden');
+
+            filtered.sort((a, b) => (b.updatedAt || 0) - (a.updatedAt || 0));
+
+            grid.innerHTML = filtered.map(item => {
+                const count = Number(item.count) || 0;
+                const meter = Number(item.meter) || 0;
+                const totalItemMeter = count * meter;
+                const logCount = (item.logs || []).length;
+                const isOutOfStock = count === 0;
+
+                // 毛糸の写真がなければ最初のログ写真を使う
+                const firstLogImg = item.logs && item.logs.find(l => l.image)?.image;
+                const imgSrc = item.photo || firstLogImg || 'https://placehold.co/600x450/EFE9DE/8A7B6A?text=No+Photo';
+
+                return `
+                <article class="bg-paper rounded-3xl overflow-hidden shadow-card border border-sand/50 flex flex-col transition-all hover:shadow-soft ${isOutOfStock ? 'opacity-85' : ''}">
+                    <!-- 写真エリア（タップで詳細を開く） -->
+                    <div class="relative aspect-[4/3] bg-latte overflow-hidden group cursor-pointer" onclick="openDetail('${item.id}')">
+                        <img src="${imgSrc}" alt="${escapeHtml(item.name)}"
+                            onerror="this.src='https://placehold.co/600x450/EFE9DE/8A7B6A?text=No+Photo'"
+                            class="w-full h-full object-cover transition-transform duration-300 group-hover:scale-105">
+
+                        <!-- 合計m数バッジ -->
+                        <div class="absolute top-3 left-3 flex items-center gap-1 bg-paper/95 backdrop-blur-xs text-cocoa text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                            <i data-lucide="ruler" class="w-3 h-3 text-terracotta"></i>
+                            計 ${totalItemMeter.toLocaleString()}m
+                        </div>
+
+                        <!-- 編んだ数バッジ -->
+                        <div class="absolute top-3 right-3 flex items-center gap-1 ${logCount > 0 ? 'bg-sage text-white' : 'bg-cocoa/60 text-white'} text-[11px] font-bold px-2.5 py-1 rounded-full shadow-sm">
+                            <i data-lucide="sparkles" class="w-3 h-3"></i>
+                            編んだ数 ${logCount}件
+                        </div>
+                    </div>
+
+                    <!-- カード情報 -->
+                    <div class="p-4 flex-1 flex flex-col">
+                        <div class="cursor-pointer mb-3" onclick="openDetail('${item.id}')">
+                            <h3 class="font-bold text-base text-cocoa leading-snug line-clamp-1">${escapeHtml(item.name)}</h3>
+                            <p class="text-xs text-cocoa/60 mt-0.5 line-clamp-1">${item.material ? escapeHtml(item.material) : '素材未設定'} ・ 1玉 ${meter}m</p>
+                        </div>
+
+                        <!-- 最新の制作ログのチラ見せ -->
+                        <div class="mb-3 flex-1">
+                            ${logCount > 0 ? `
+                            <div onclick="openDetail('${item.id}')" class="cursor-pointer bg-sage-light/60 hover:bg-sage-light transition-colors rounded-xl p-2.5 border border-sage/15 text-xs">
+                                <div class="flex items-center justify-between text-[10px] font-bold text-sage mb-0.5">
+                                    <span>最新の作品</span>
+                                    <span>${escapeHtml(item.logs[0].usedAmount || '')}</span>
+                                </div>
+                                <div class="text-cocoa font-medium truncate">${escapeHtml(item.logs[0].title)}</div>
+                            </div>
+                            ` : `
+                            <div onclick="openDetail('${item.id}', true)" class="cursor-pointer bg-cream hover:bg-latte transition-colors rounded-xl p-2.5 border border-dashed border-sand text-xs text-cocoa/50 text-center">
+                                ＋ この毛糸で編んだものを記録する
+                            </div>
+                            `}
+                        </div>
+
+                        <!-- 在庫操作バー & 詳細ボタン -->
+                        <div class="flex items-center justify-between pt-3 border-t border-sand/40 mt-auto gap-2">
+                            <div class="flex items-center gap-2 bg-cream p-1 rounded-full border border-sand/60">
+                                <button onclick="changeCount('${item.id}', -1)" aria-label="1玉減らす" ${isOutOfStock ? 'disabled' : ''}
+                                    class="w-7 h-7 rounded-full bg-paper hover:bg-latte disabled:opacity-40 flex items-center justify-center text-cocoa shadow-xs active:scale-90 transition-all">
+                                    <i data-lucide="minus" class="w-3.5 h-3.5"></i>
+                                </button>
+                                <span class="min-w-[2.5rem] text-center text-xs font-bold text-cocoa">${count}<span class="text-[10px] font-normal text-cocoa/60 ml-0.5">玉</span></span>
+                                <button onclick="changeCount('${item.id}', 1)" aria-label="1玉増やす"
+                                    class="w-7 h-7 rounded-full bg-terracotta hover:bg-terracotta-dark flex items-center justify-center text-white shadow-xs active:scale-90 transition-all">
+                                    <i data-lucide="plus" class="w-3.5 h-3.5"></i>
+                                </button>
+                            </div>
+
+                            <button onclick="openDetail('${item.id}')" class="inline-flex items-center gap-1 text-xs font-bold text-terracotta hover:text-terracotta-dark bg-terracotta-light/70 hover:bg-terracotta-light px-3 py-2 rounded-full transition-colors">
+                                記録を見る / 追加
+                                <i data-lucide="chevron-right" class="w-3.5 h-3.5"></i>
+                            </button>
+                        </div>
+                    </div>
+                </article>`;
+            }).join('');
+
+            lucide.createIcons();
+        }
+
+        // --- 在庫増減 ---
+        function changeCount(id, delta) {
+            const target = yarns.find(y => y.id === id);
+            if (!target) return;
+            target.count = Math.max(0, (Number(target.count) || 0) + delta);
+            target.updatedAt = Date.now();
+            if (saveData()) {
+                renderList();
+                if (activeYarnId === id) renderDetailContent();
+            }
+        }
+
+        // --- 検索・フィルター ---
+        function clearSearch() {
+            document.getElementById('search-input').value = '';
+            renderList();
+        }
+
+        function toggleFilter(key) {
+            filterState[key] = !filterState[key];
+            const btnId = key === 'stock' ? 'filter-stock-btn' : 'filter-logs-btn';
+            const btn = document.getElementById(btnId);
+            if (filterState[key]) {
+                btn.className = 'whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-bold bg-sage text-white border border-sage transition-colors';
+            } else {
+                btn.className = 'whitespace-nowrap inline-flex items-center gap-1.5 px-3.5 py-2 rounded-full text-xs font-medium bg-paper border border-sand/70 text-cocoa/80 hover:bg-latte transition-colors';
+            }
+            renderList();
+        }
+
+        // --- 詳細モーダル（編んだもの一覧・追加） ---
+        function openDetail(id, autoOpenForm = false) {
+            activeYarnId = id;
+            renderDetailContent();
+            toggleLogForm(autoOpenForm);
+
+            const overlay = document.getElementById('detail-overlay');
+            const panel = document.getElementById('detail-panel');
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                panel.classList.remove('translate-y-full', 'sm:translate-y-4');
+            });
+            lucide.createIcons();
+        }
+
+        function closeDetail() {
+            const overlay = document.getElementById('detail-overlay');
+            const panel = document.getElementById('detail-panel');
+            overlay.classList.add('opacity-0');
+            panel.classList.add('translate-y-full', 'sm:translate-y-4');
+            setTimeout(() => {
+                overlay.classList.add('hidden');
+                activeYarnId = null;
+            }, 200);
+        }
+
+        document.getElementById('detail-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'detail-overlay') closeDetail();
+        });
+
+        function renderDetailContent() {
+            const item = yarns.find(y => y.id === activeYarnId);
+            if (!item) return;
+
+            const count = Number(item.count) || 0;
+            const meter = Number(item.meter) || 0;
+            const logs = item.logs || [];
+            const imgSrc = item.photo || (logs.find(l => l.image)?.image) || 'https://placehold.co/400x300/EFE9DE/8A7B6A?text=No+Photo';
+
+            // 基本情報
+            document.getElementById('detail-yarn-info').innerHTML = `
+                <img src="${imgSrc}" alt="${escapeHtml(item.name)}" class="w-full sm:w-32 h-36 sm:h-32 rounded-xl object-cover shrink-0 bg-latte">
+                <div class="flex-1 flex flex-col justify-between">
+                    <div>
+                        <h3 class="text-lg font-bold text-cocoa leading-snug">${escapeHtml(item.name)}</h3>
+                        <p class="text-xs text-cocoa/60 mt-1">${item.material ? escapeHtml(item.material) : '素材未設定'}</p>
+                        <div class="flex flex-wrap gap-2 mt-2.5">
+                            <span class="text-xs bg-latte px-2.5 py-1 rounded-full font-medium">1玉 ${meter}m</span>
+                            <span class="text-xs bg-terracotta-light text-terracotta px-2.5 py-1 rounded-full font-bold">合計 ${(count * meter).toLocaleString()}m</span>
+                        </div>
+                    </div>
+                    <div class="flex items-center justify-between mt-3 pt-2.5 border-t border-sand/40">
+                        <span class="text-xs font-bold text-cocoa/70">在庫の個数</span>
+                        <div class="flex items-center gap-2.5 bg-cream p-1 rounded-full border border-sand/60">
+                            <button onclick="changeCount('${item.id}', -1)" ${count === 0 ? 'disabled' : ''} class="w-7 h-7 rounded-full bg-paper hover:bg-latte disabled:opacity-40 flex items-center justify-center"><i data-lucide="minus" class="w-3.5 h-3.5"></i></button>
+                            <span class="min-w-[2.5rem] text-center text-sm font-bold">${count}<span class="text-[11px] font-normal ml-0.5">玉</span></span>
+                            <button onclick="changeCount('${item.id}', 1)" class="w-7 h-7 rounded-full bg-terracotta text-white flex items-center justify-center"><i data-lucide="plus" class="w-3.5 h-3.5"></i></button>
+                        </div>
+                    </div>
+                </div>
+            `;
+
+            document.getElementById('detail-log-count-badge').textContent = `${logs.length}件`;
+
+            // タイムライン描画
+            const listEl = document.getElementById('detail-logs-list');
+            if (logs.length === 0) {
+                listEl.innerHTML = `
+                    <div class="bg-paper rounded-2xl p-8 text-center border border-dashed border-sand">
+                        <i data-lucide="sparkles" class="w-8 h-8 text-sand mx-auto mb-2"></i>
+                        <p class="text-sm font-bold text-cocoa/70">まだ制作ログがありません</p>
+                        <p class="text-xs text-cocoa/50 mt-1">上のボタンから、この毛糸で編んだものを写真付きで追加できます！</p>
+                    </div>`;
+            } else {
+                listEl.innerHTML = logs.map(log => `
+                    <div class="bg-paper rounded-2xl overflow-hidden shadow-card border border-sand/50 flex flex-col sm:flex-row">
+                        ${log.image ? `
+                        <div class="sm:w-44 aspect-[4/3] sm:aspect-auto bg-latte shrink-0">
+                            <img src="${log.image}" alt="${escapeHtml(log.title)}" class="w-full h-full object-cover">
+                        </div>` : ''}
+                        <div class="p-4 flex-1 flex flex-col justify-between">
+                            <div>
+                                <div class="flex items-start justify-between gap-2">
+                                    <h4 class="font-bold text-sm text-cocoa leading-snug">${escapeHtml(log.title)}</h4>
+                                    <button onclick="askDelete('log', '${log.id}')" class="text-cocoa/40 hover:text-red-500 p-1 -m-1 transition-colors" title="このログを削除">
+                                        <i data-lucide="trash-2" class="w-4 h-4"></i>
+                                    </button>
+                                </div>
+                                <div class="flex flex-wrap items-center gap-2 mt-1.5 text-[11px]">
+                                    ${log.usedAmount ? `<span class="bg-sage-light text-sage font-bold px-2 py-0.5 rounded-md">使用量: ${escapeHtml(log.usedAmount)}</span>` : ''}
+                                    ${log.date ? `<span class="text-cocoa/50">${escapeHtml(log.date)}</span>` : ''}
+                                </div>
+                                ${log.note ? `<p class="text-xs text-cocoa/80 mt-2.5 leading-relaxed whitespace-pre-wrap">${escapeHtml(log.note)}</p>` : ''}
+                            </div>
+                        </div>
+                    </div>
+                `).join('');
+            }
+            lucide.createIcons();
+        }
+
+        function editFromDetail() {
+            const id = activeYarnId;
+            closeDetail();
+            setTimeout(() => openYarnModal(id), 220);
+        }
+
+        // --- 制作ログ追加フォーム ---
+        function toggleLogForm(forceState) {
+            const form = document.getElementById('add-log-form');
+            const isHidden = form.classList.contains('hidden');
+            const shouldShow = typeof forceState === 'boolean' ? forceState : isHidden;
+
+            if (shouldShow) {
+                form.reset();
+                clearLogPhoto();
+                document.getElementById('log-date').value = new Date().toISOString().slice(0, 10);
+                form.classList.remove('hidden');
+            } else {
+                form.classList.add('hidden');
+            }
+        }
+
+        function handleSaveLog(event) {
+            event.preventDefault();
+            const item = yarns.find(y => y.id === activeYarnId);
+            if (!item) return;
+
+            const title = document.getElementById('log-title').value.trim();
+            if (!title) return;
+
+            const newLog = {
+                id: 'log-' + Date.now(),
+                title,
+                usedAmount: document.getElementById('log-amount').value.trim(),
+                date: document.getElementById('log-date').value,
+                note: document.getElementById('log-note').value.trim(),
+                image: currentLogPhoto
+            };
+
+            if (!Array.isArray(item.logs)) item.logs = [];
+            item.logs.unshift(newLog);
+            item.updatedAt = Date.now();
+
+            if (saveData()) {
+                toggleLogForm(false);
+                renderDetailContent();
+                renderList();
+                showToast('編んだものを追加しました！');
+            }
+        }
+
+        // --- 毛糸登録・編集モーダル ---
+        function openYarnModal(id = null) {
+            const overlay = document.getElementById('yarn-modal-overlay');
+            const content = document.getElementById('yarn-modal-content');
+            const form = document.getElementById('yarn-form');
+            const deleteBtn = document.getElementById('delete-yarn-btn');
+            const firstLogSection = document.getElementById('first-log-section');
+            const title = document.getElementById('yarn-modal-title');
+
+            form.reset();
+            clearYarnPhoto();
+
+            if (id) {
+                const item = yarns.find(y => y.id === id);
+                if (!item) return;
+                document.getElementById('field-id').value = item.id;
+                document.getElementById('field-name').value = item.name || '';
+                document.getElementById('field-material').value = item.material || '';
+                document.getElementById('field-meter').value = item.meter || '';
+                document.getElementById('field-count').value = item.count ?? 1;
+                if (item.photo) setYarnPhotoPreview(item.photo);
+
+                title.innerHTML = '<i data-lucide="pencil" class="w-4 h-4 text-terracotta"></i> 毛糸の情報を編集';
+                deleteBtn.classList.remove('hidden');
+                firstLogSection.classList.add('hidden');
+            } else {
+                document.getElementById('field-id').value = '';
+                document.getElementById('field-count').value = 1;
+                title.innerHTML = '<i data-lucide="sparkles" class="w-4 h-4 text-terracotta"></i> 新しい毛糸を登録';
+                deleteBtn.classList.add('hidden');
+                firstLogSection.classList.remove('hidden');
+            }
+
+            overlay.classList.remove('hidden');
+            requestAnimationFrame(() => {
+                overlay.classList.remove('opacity-0');
+                content.classList.remove('translate-y-full', 'sm:translate-y-4');
+            });
+            lucide.createIcons();
+        }
+
+        function closeYarnModal() {
+            const overlay = document.getElementById('yarn-modal-overlay');
+            const content = document.getElementById('yarn-modal-content');
+            overlay.classList.add('opacity-0');
+            content.classList.add('translate-y-full', 'sm:translate-y-4');
+            setTimeout(() => overlay.classList.add('hidden'), 200);
+        }
+
+        document.getElementById('yarn-modal-overlay').addEventListener('click', (e) => {
+            if (e.target.id === 'yarn-modal-overlay') closeYarnModal();
+        });
+
+        function handleSaveYarn(event) {
+            event.preventDefault();
+            const id = document.getElementById('field-id').value;
+            const name = document.getElementById('field-name').value.trim();
+            const material = document.getElementById('field-material').value.trim();
+            const meter = Number(document.getElementById('field-meter').value) || 0;
+            const count = Number(document.getElementById('field-count').value) || 0;
+
+            if (!name) return;
+
+            if (id) {
+                const idx = yarns.findIndex(y => y.id === id);
+                if (idx !== -1) {
+                    yarns[idx] = { ...yarns[idx], name, material, meter, count, photo: currentYarnPhoto, updatedAt: Date.now() };
+                }
+            } else {
+                const firstLogTitle = document.getElementById('field-first-log-title').value.trim();
+                const firstLogAmount = document.getElementById('field-first-log-amount').value.trim();
+                const logs = firstLogTitle ? [{
+                    id: 'log-' + Date.now(),
+                    title: firstLogTitle,
+                    usedAmount: firstLogAmount,
+                    date: new Date().toISOString().slice(0, 10),
+                    note: '',
+                    image: ''
+                }] : [];
+
+                yarns.unshift({
+                    id: 'yarn-' + Date.now(),
+                    name, material, meter, count,
+                    photo: currentYarnPhoto,
+                    updatedAt: Date.now(),
+                    logs
+                });
+            }
+
+            if (saveData()) {
+                renderList();
+                closeYarnModal();
+                showToast(id ? '毛糸の情報を更新しました' : '新しい毛糸を登録しました');
+            }
+        }
+
+        // --- 画像圧縮アップロード共通処理 (毛糸 & ログ両対応) ---
+        function handleImageUpload(event, target) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const MAX_SIZE = 720;
+                    let w = img.width, h = img.height;
+                    if (w > h && w > MAX_SIZE) {
+                        h = Math.round((h * MAX_SIZE) / w);
+                        w = MAX_SIZE;
+                    } else if (h >= w && h > MAX_SIZE) {
+                        w = Math.round((w * MAX_SIZE) / h);
+                        h = MAX_SIZE;
+                    }
+                    const canvas = document.createElement('canvas');
+                    canvas.width = w;
+                    canvas.height = h;
+                    canvas.getContext('2d').drawImage(img, 0, 0, w, h);
+                    const dataUrl = canvas.toDataURL('image/jpeg', 0.72);
+
+                    if (target === 'yarn') {
+                        setYarnPhotoPreview(dataUrl);
+                    } else {
+                        currentLogPhoto = dataUrl;
+                        document.getElementById('log-photo-preview').src = dataUrl;
+                        document.getElementById('log-photo-preview-box').classList.remove('hidden');
+                    }
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+            event.target.value = '';
+        }
+
+        function setYarnPhotoPreview(src) {
+            currentYarnPhoto = src;
+            document.getElementById('yarn-photo-preview').src = src;
+            document.getElementById('yarn-photo-preview').classList.remove('hidden');
+            document.getElementById('yarn-photo-placeholder').classList.add('hidden');
+            document.getElementById('remove-yarn-photo-btn').classList.remove('hidden');
+        }
+
+        function clearYarnPhoto() {
+            currentYarnPhoto = '';
+            document.getElementById('yarn-photo-preview').src = '';
+            document.getElementById('yarn-photo-preview').classList.add('hidden');
+            document.getElementById('yarn-photo-placeholder').classList.remove('hidden');
+            document.getElementById('remove-yarn-photo-btn').classList.add('hidden');
+        }
+
+        function clearLogPhoto() {
+            currentLogPhoto = '';
+            document.getElementById('log-photo-preview').src = '';
+            document.getElementById('log-photo-preview-box').classList.add('hidden');
+        }
+
+        // --- 削除確認 ---
+        function askDelete(type, id) {
+            if (!id) return;
+            pendingDelete = { type, id };
+            document.getElementById('confirm-title').textContent = type === 'yarn' ? 'この毛糸を削除しますか？' : 'この制作ログを削除しますか？';
+            document.getElementById('confirm-desc').textContent = type === 'yarn' ? '紐づいた制作ログもすべて削除されます。' : '削除すると元に戻せません。';
+            document.getElementById('confirm-overlay').classList.remove('hidden');
+            lucide.createIcons();
+        }
+
+        function closeConfirm() {
+            pendingDelete = null;
+            document.getElementById('confirm-overlay').classList.add('hidden');
+        }
+
+        function executeDelete() {
+            if (!pendingDelete) return;
+            if (pendingDelete.type === 'yarn') {
+                yarns = yarns.filter(y => y.id !== pendingDelete.id);
+                saveData();
+                closeConfirm();
+                closeYarnModal();
+                renderList();
+                showToast('毛糸を削除しました');
+            } else {
+                const item = yarns.find(y => y.id === activeYarnId);
+                if (item && Array.isArray(item.logs)) {
+                    item.logs = item.logs.filter(l => l.id !== pendingDelete.id);
+                    saveData();
+                    renderDetailContent();
+                    renderList();
+                }
+                closeConfirm();
+                showToast('制作ログを削除しました');
+            }
+        }
+
+        // --- JSONバックアップ書き出し・読み込み ---
+        function exportBackup() {
+            const blob = new Blob([JSON.stringify(yarns, null, 2)], { type: 'application/json' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `yarnlog_backup_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('バックアップを書き出しました');
+        }
+
+        function importBackup(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                try {
+                    const imported = JSON.parse(e.target.result);
+                    if (Array.isArray(imported)) {
+                        yarns = imported.map(y => ({ ...y, logs: Array.isArray(y.logs) ? y.logs : [] }));
+                        if (saveData()) {
+                            renderList();
+                            showToast('バックアップを読み込みました');
+                        }
+                    } else {
+                        showToast('ファイル形式が正しくありません', true);
+                    }
+                } catch (err) {
+                    showToast('読み込みに失敗しました', true);
+                }
+            };
+            reader.readAsText(file);
+            event.target.value = '';
+        }
+
+        // --- トースト通知 ---
+        let toastTimer = null;
+        function showToast(msg, isError = false) {
+            const toast = document.getElementById('toast');
+            document.getElementById('toast-message').textContent = msg;
+            toast.firstElementChild.className = isError
+                ? 'bg-red-600 text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap'
+                : 'bg-cocoa text-white text-xs font-bold px-4 py-2.5 rounded-full shadow-lg flex items-center gap-2 whitespace-nowrap';
+            toast.classList.remove('opacity-0', 'translate-y-2');
+            clearTimeout(toastTimer);
+            toastTimer = setTimeout(() => toast.classList.add('opacity-0', 'translate-y-2'), 2600);
+        }
+
+        function escapeHtml(str) {
+            return String(str)
+                .replace(/&/g, '&amp;')
+                .replace(/</g, '&lt;')
+                .replace(/>/g, '&gt;')
+                .replace(/"/g, '&quot;')
+                .replace(/'/g, '&#39;');
+        }
+    </script>
+</body>
+</html>
