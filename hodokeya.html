@@ -1,0 +1,261 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ほどけ屋（HODOKEYA） - 完璧じゃないから、愛おしい（たぶん）。</title>
+<link href="https://fonts.googleapis.com/css2?family=DotGothic16&display=swap" rel="stylesheet">
+<style>
+  :root {
+    --bg: #120d1a;
+    --panel: #1f172b;
+    --border: #6b4e90;
+    --text: #e8e0f5;
+    --accent: #d4af37;
+    --curse: #ff4d6d;
+    --muted: #b8a8d4;
+  }
+  * { box-sizing: border-box; font-family: 'DotGothic16', monospace; }
+  body {
+    margin: 0; padding: 24px 16px 40px; background: var(--bg); color: var(--text);
+    display: flex; flex-direction: column; align-items: center; min-height: 100vh;
+    background-image: radial-gradient(rgba(212, 175, 55, 0.12) 1px, transparent 1px);
+    background-size: 20px 20px;
+  }
+  header {
+    text-align: center; border: 3px double var(--border); background: var(--panel);
+    padding: 20px 28px; max-width: 860px; width: 100%; margin-bottom: 24px;
+    box-shadow: 0 0 20px rgba(107, 78, 144, 0.35);
+  }
+  h1 { margin: 0; font-size: 30px; color: var(--accent); letter-spacing: 0.12em; }
+  .subtitle { margin: 10px 0 0; font-size: 14px; color: var(--muted); }
+  .notice {
+    display: inline-block; margin-top: 12px; padding: 4px 12px;
+    border: 1px dashed var(--curse); color: var(--curse); font-size: 12px;
+  }
+  .shop-grid {
+    display: grid; grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+    gap: 18px; max-width: 860px; width: 100%;
+  }
+  .card {
+    background: var(--panel); border: 2px solid var(--border); padding: 14px;
+    display: flex; flex-direction: column; justify-content: space-between;
+    position: relative; transition: transform 0.2s, border-color 0.2s;
+  }
+  .card:hover { transform: translateY(-2px); border-color: var(--accent); }
+  .item-icon {
+    font-size: 46px; text-align: center; padding: 20px 0;
+    background: #140f1d; border: 1px solid #3c2b54; margin-bottom: 12px;
+  }
+  .item-title { font-size: 16px; color: var(--accent); margin: 0 0 8px; line-height: 1.4; }
+  .item-desc { font-size: 12px; line-height: 1.6; color: #cfc3e6; margin: 0 0 12px; }
+  .price { font-size: 15px; margin-bottom: 10px; color: #fff; }
+  .buy-btn {
+    width: 100%; padding: 10px; border: 2px solid var(--curse);
+    background: transparent; color: var(--curse); cursor: pointer;
+    font-size: 13px; transition: all 0.15s;
+  }
+  .buy-btn:hover { background: var(--curse); color: #120d1a; }
+  #log {
+    max-width: 860px; width: 100%; margin-top: 24px; padding: 14px 16px;
+    background: #0b0710; border: 1px solid var(--border); font-size: 13px;
+    min-height: 48px; color: var(--accent); line-height: 1.5;
+  }
+  footer {
+    max-width: 860px; width: 100%; margin-top: 28px; text-align: center;
+    font-size: 11px; color: #9c8bb8; line-height: 1.7;
+  }
+  .unravel {
+    animation: shake 0.4s ease-in-out;
+  }
+  @keyframes shake {
+    0%, 100% { transform: translateX(0); }
+    25% { transform: translateX(-5px) rotate(-1deg); }
+    75% { transform: translateX(5px) rotate(1deg); }
+  }
+</style>
+</head>
+<body>
+
+<header>
+  <h1>ほどけ屋（HODOKEYA）</h1>
+  <p class="subtitle">— 完璧じゃないから、愛おしい（たぶん）。 —</p>
+  <span class="notice">※当店は呪いにより、いかなる商品も正常に決済できません　</span>
+</header>
+
+<div class="shop-grid">
+  <div class="card">
+    <div>
+      <div class="item-icon">🧸</div>
+      <h2 class="item-title">目が取れてるあみぐるみ（凶）</h2>
+      <p class="item-desc">制作中にどこかへ旅立った右目の代わりに、確かな「圧」が宿っています。おみくじ感覚でお迎えください。玄関に置くと、たぶん目が合いません。</p>
+      <div class="price">¥4,800（税込）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 0)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧶</div>
+      <h2 class="item-title">いつまでも完成しない赤いポンチョ</h2>
+      <p class="item-desc">「あと少し」と言い続けて3度目の冬を迎えた一着。裾のあたりに、編み図を投げ出した日の記憶がそのまま閉じ込められています。ご購入後も、毛糸は付いてきます。</p>
+      <div class="price">¥12,000（税込）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 1)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧦</div>
+      <h2 class="item-title">足のサイズに合わないレッグウォーマー</h2>
+      <p class="item-desc">人間のふくらはぎという概念にとらわれない自由な伸縮性。上にずり上がるか、くるぶしで溜まり続けるかの二択をお楽しみいただけます。</p>
+      <div class="price">¥3,200（税込）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 2)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧤</div>
+      <h2 class="item-title">中途半端な手袋</h2>
+      <p class="item-desc">親指だけ妙に長く、小指がまだ生まれていません。スマホは操作できませんが、寒さはほどよく通します。</p>
+      <div class="price">¥2,900（税込）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 3)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧣</div>
+      <h2 class="item-title">細長すぎるマフラー</h2>
+      <p class="item-desc">防寒具というよりは「赤いリボン」あるいは「綱」。首に巻くと、残りの布をどこにしまえばいいのか分からなくなる設計です。</p>
+      <div class="price">¥5,500（税込）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 4)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧦</div>
+      <h2 class="item-title">かかとが２つある靴下</h2>
+      <p class="item-desc">左右の概念も、足の関節の常識も手放した意欲作。1回のお会計で、かかとの安心感が2倍になります。ただし履き心地は保証しません。</p>
+      <div class="price">¥2,400（税込）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 5)">カートに入れる</button>
+  </div>
+
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧶</div>
+      <h2 class="item-title">永遠に終わらない毛糸玉</h2>
+      <p class="item-desc">ユザワヤの福袋の奥から転がり出てきた玉。編んでも編んでも減らないが、なぜか部屋の隅だけ増殖する。</p>
+      <div class="price">¥3,800（税込・販売不可）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 0)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🎀</div>
+      <h2 class="item-title">夜空とほどけるコルセット</h2>
+      <p class="item-desc">パフスリーブに合わせようとした矢先、後ろの編み上げが勝手に解け始める呪い付き。</p>
+      <div class="price">¥12,000（税込・販売不可）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 1)">カートに入れる</button>
+  </div>
+
+  <div class="card">
+    <div>
+      <div class="item-icon">🧣</div>
+      <h2 class="item-title">輪針の無限ループ</h2>
+      <p class="item-desc">継ぎ目が見当たらない不思議な輪。買い手が現れると、自ら一段ずつ目を落として売り切れを回避する。</p>
+      <div class="price">¥6,666（税込・販売不可）</div>
+    </div>
+    <button class="buy-btn" onclick="triggerCurse(this, 2)">カートに入れる</button>
+  </div>
+</div>
+
+
+
+<div id="log">▶ 気になる商品をクリックしてみてください。（ただし呪いで買えません）</div>
+
+<footer>
+  ※どの商品も返品・交換はできません。編み目を見失う可能性がございます。<br>
+  © HODOKEYA（架空のショップです）GeminiAI コード生成<br>
+<a href="./index.html">店から出る</a>
+</footer>
+
+<script>
+  const curses = [
+    [
+      "カートに入れようとしましたが、右目と目が合わなかったためキャンセルされました。",
+      "あみぐるみから確かな「圧」を感じ、決済ボタンが震えて押せません。",
+      "玄関に置く前の段階で、すでに運勢が（凶）に傾いています。"
+    ],
+    [
+      "「あと少し」と言い残したまま、決済画面が3度目の冬を迎えました。",
+      "付属の毛糸がカートの中で絡まり、お会計に進めません。",
+      "編み図を投げ出した日の記憶が蘇り、店主が一旦引っ込めました。"
+    ],
+    [
+      "購入ボタンが上にずり上がるか、下に溜まり続けてクリックできません。",
+      "人間のふくらはぎという概念を超えたため、カートサイズに入りませんでした。",
+      "自由な伸縮性により、在庫数が勝手に変動しています。"
+    ],
+    [
+      "小指がまだ生まれていないため、注文確定の指が届きませんでした。",
+      "スマホが操作できず、決済エラーが発生しています。",
+      "親指だけ妙に長くカートに引っかかり、先に進めません。"
+    ],
+    [
+      "マフラーが長すぎて、決済画面のどこにしまえばいいのか分からなくなりました。",
+      "赤いリボンなのか綱なのか判定できず、レジが停止しています。",
+      "カートに入れる途中で、画面外まで伸びていきました。"
+    ],
+    [
+      "かかとの安心感は2倍になりましたが、お会計の安心感は0になりました。",
+      "左右の概念を手放した結果、カートが裏返って空になりました。",
+      "履き心地だけでなく、決済の成否も保証できません。"
+    ]
+ [
+      "カートに入れようとしましたが、毛糸がほどけて在庫が -1 になりました。",
+      "「……まだ編みたいものあるから売らない」と毛糸が抵抗しています。",
+      "決済画面が絡まって開けません。"
+    ],
+    [
+      "編み上げのリボンが勝手にほどけて、ボタンが逃亡しました。",
+      "店主が『これ自分のだから』と言って引っ込めてしまいました。",
+      "カートの中でパフスリーブと喧嘩しています。"
+    ],
+    [
+      "輪針から目が12目ほど落下しました。拾い直しているため購入できません。",
+      "『買うならまず家の在庫を減らしなさい』と謎の声が響きました。",
+      "呪いにより、カートボタン自体がほどけかけています。"
+    ]
+  ];
+
+  function triggerCurse(btn, idx) {
+    const log = document.getElementById('log');
+    const card = btn.closest('.card');
+    const msgs = curses[idx];
+    const msg = msgs[Math.floor(Math.random() * msgs.length)];
+
+    log.textContent = "▶ " + msg;
+    card.classList.remove('unravel');
+    void card.offsetWidth;
+    card.classList.add('unravel');
+
+    const offsetX = Math.floor((Math.random() - 0.5) * 44);
+    btn.style.transform = `translateX(${offsetX}px)`;
+    btn.textContent = "ほどけました…";
+
+    setTimeout(() => {
+      btn.style.transform = "translateX(0)";
+      btn.textContent = "カートに入れる";
+    }, 1800);
+  }
+</script>
+
+</body>
+</html>
